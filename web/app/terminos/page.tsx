@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LegalPage } from '../../components/LegalPage';
-import { BUSINESS } from '../../lib/business';
-import { whatsappUrl } from '../../lib/whatsapp';
+import { CALL_URL, contactUrl, CONTACT_PHONE_DISPLAY } from '../../lib/contact';
 
 export const metadata: Metadata = {
   title: 'Términos de reserva y cancelación · SSENSUUM',
@@ -11,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function TermsPage() {
-  const whatsapp = <a href={whatsappUrl('Hola SSENSUUM, quiero cambiar o cancelar mi reserva.')}>WhatsApp al {BUSINESS.whatsappDisplay}</a>;
+  const reach = <>mensaje al <a href={contactUrl('Hola SSENSUUM, quiero cambiar o cancelar mi reserva.')}>{CONTACT_PHONE_DISPLAY}</a> (SMS o WhatsApp) o llámanos al <a href={CALL_URL}>{CONTACT_PHONE_DISPLAY}</a></>;
 
   return (
     <LegalPage title="Términos de reserva y cancelación">
@@ -32,7 +31,7 @@ export default function TermsPage() {
           <li>Las reservas se hacen con al menos <strong>3 horas de anticipación</strong>.</li>
           <li>Puedes <strong>cancelar o cambiar tu horario sin costo hasta 3 horas antes</strong> de tu cita. En ese caso eliges entre usar tu anticipo en el nuevo horario o recibir su reembolso.</li>
           <li>Si cancelas con menos de 3 horas de anticipación o no te presentas, <strong>el anticipo no es reembolsable</strong>.</li>
-          <li>Para cancelar o cambiar tu horario, escríbenos por {whatsapp}. Contamos el tiempo a partir de la hora de tu mensaje.</li>
+          <li>Para cancelar o cambiar tu horario, envíanos un {reach}. Contamos el tiempo a partir de la hora de tu mensaje o llamada.</li>
         </ul>
       </section>
 

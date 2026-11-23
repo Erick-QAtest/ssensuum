@@ -5,8 +5,7 @@ export const BUSINESS = {
   legalName: 'José Alberto Gómez Díaz',
   address: 'Mexicaltzingo 2122-B, Col. Americana, Guadalajara, Jalisco, México',
   privacyEmail: 'sensum.gdl@gmail.com',
-  whatsappDisplay: '33 2943 4598',
-  lastUpdated: '15 de octubre de 2026',
+  lastUpdated: '23 de noviembre de 2026',
   // Enlace al video de la experiencia (Instagram, YouTube…). Vacío = no se muestra en el hero.
   experienceVideoUrl: '',
 };

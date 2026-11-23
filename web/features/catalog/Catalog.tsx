@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowIcon, CarIcon, ClockIcon, CloseIcon, FacebookIcon, InstagramIcon, MenuIcon, PauseIcon, PeopleIcon, PinIcon, PlayIcon, TikTokIcon, WhatsAppIcon, XIcon } from '../../components/icons';
+import { ArrowIcon, CarIcon, ClockIcon, CloseIcon, FacebookIcon, InstagramIcon, MenuIcon, PauseIcon, PeopleIcon, PinIcon, PlayIcon, TikTokIcon, WhatsAppIcon, ChatIcon, XIcon } from '../../components/icons';
 import { BUSINESS, SOCIAL_LINKS } from '../../lib/business';
 import { getServices, getTherapists, track } from '../../lib/api';
 import { money } from '../../lib/format';
 import type { Service, Therapist } from '../../lib/types';
-import { whatsappUrl, WHATSAPP_MESSAGES } from '../../lib/whatsapp';
+import { contactUrl, CONTACT_CHANNEL, CONTACT_MESSAGES, CONTACT_VIA } from '../../lib/contact';
 import { MASSAGE } from './categories';
 import { FeedbackModal } from '../feedback/FeedbackModal';
 import { CartaSection } from './CartaSection';
@@ -25,9 +25,9 @@ const BOOK_HREF = `/reservar?service=${SPECIAL_ID}`;
 const SOCIAL_ICONS = { Instagram: InstagramIcon, TikTok: TikTokIcon, Facebook: FacebookIcon, X: XIcon };
 const MAPS_URL = 'https://maps.app.goo.gl/2CLVeFkfyoiGDQqv6';
 
-function WhatsAppLink({ message, label, className, children }: { message: string; label: string; className: string; children: React.ReactNode }) {
+function ContactLink({ message, label, className, children }: { message: string; label: string; className: string; children: React.ReactNode }) {
   return (
-    <a className={className} href={whatsappUrl(message)} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', label)}>
+    <a className={className} href={contactUrl(message)} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', label)}>
       {children}
     </a>
   );
@@ -267,7 +267,7 @@ export function Catalog() {
             <li>Un masaje de regalo en la semana de tu cumpleaños, sin costo y sin anticipo.</li>
             <li>Doce meses desde tu fecha de inicio.</li>
           </ul>
-          <WhatsAppLink className="btn btnLight" message={WHATSAPP_MESSAGES.membership} label="membresia">Quiero ser miembro</WhatsAppLink>
+          <ContactLink className="btn btnLight" message={CONTACT_MESSAGES.membership} label="membresia">Quiero ser miembro</ContactLink>
         </div>
       </section>
 
@@ -336,10 +336,10 @@ export function Catalog() {
       {/* Barra fija en móvil */}
       <div className={`bottomBar ${heroCtaVisible ? 'bottomBarHidden' : ''}`}>
         <a className="btn" href={BOOK_HREF} onClick={() => track('reserve_click', 'barra')}>Reservar</a>
-        <WhatsAppLink className="btn bottomBarWhatsapp" message={WHATSAPP_MESSAGES.question} label="barra">
-          <WhatsAppIcon />
-          <span className="srOnly">Escríbenos por WhatsApp</span>
-        </WhatsAppLink>
+        <ContactLink className="btn bottomBarWhatsapp" message={CONTACT_MESSAGES.question} label="barra">
+          {CONTACT_CHANNEL === 'whatsapp' ? <WhatsAppIcon /> : <ChatIcon />}
+          <span className="srOnly">Escríbenos {CONTACT_VIA}</span>
+        </ContactLink>
       </div>
 
       <FeedbackModal />

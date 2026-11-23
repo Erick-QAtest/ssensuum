@@ -61,7 +61,7 @@ export function AttributionPanel({ meta }: { meta: MarketingMeta }) {
             <table className="adminTable marketingTable">
               <thead>
                 <tr>
-                  <th>Origen</th><th>Visitas</th><th>Clic en reservar</th><th>Inicio de pago</th><th>WhatsApp</th>
+                  <th>Origen</th><th>Visitas</th><th>Clic en reservar</th><th>Inicio de pago</th><th>Clic en mensaje</th>
                   <th>Clientes nuevos</th><th>Conversión</th><th>Ya vinieron</th><th>Recurrentes</th><th>Miembros</th><th>En riesgo</th>
                 </tr>
               </thead>

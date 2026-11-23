@@ -45,13 +45,19 @@ sudo systemctl status ssensuum-api ssensuum-web
 sudo journalctl -u ssensuum-api -n 100
 ```
 
-Activar o cambiar las credenciales de Mercado Pago (sin token, el sitio confirma por WhatsApp).
+Activar o cambiar las credenciales de Mercado Pago (sin token, el sitio confirma por mensaje).
 Con credenciales de prueba agrega también `MP_SANDBOX=true`; quítalo al poner las productivas:
 
 ```bash
 sudo nano /etc/ssensuum/api.env
 sudo systemctl restart ssensuum-api
 ```
+
+Cambiar el canal de contacto (si WhatsApp se bloquea o se recupera). Son dos lugares:
+
+1. Sitio: `CONTACT_CHANNEL` en `web/lib/contact.ts` (`'sms'` o `'whatsapp'`) y desplegar.
+2. API (mensaje de recepción para pedir calificación): `CONTACT_CHANNEL=sms` o `CONTACT_CHANNEL=whatsapp`
+   en `/etc/ssensuum/api.env` y `sudo systemctl restart ssensuum-api`. Sin la variable, usa SMS.
 
 Cambiar la contraseña admin:
 

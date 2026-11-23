@@ -43,6 +43,15 @@ export function WhatsAppIcon() {
   );
 }
 
+export function ChatIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M8 9.5h8M8 12.5h5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function ShieldIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">

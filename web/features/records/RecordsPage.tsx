@@ -23,7 +23,7 @@ function stars(rating: number) {
   return '★'.repeat(rating) + '☆'.repeat(5 - rating);
 }
 
-// Calificación del servicio: estrellas si ya calificó; si no, el WhatsApp listo para pedirla con un clic.
+// Calificación del servicio: estrellas si ya calificó; si no, el mensaje (SMS o WhatsApp) listo para pedirla con un clic.
 function FeedbackCell({ record, onSent }: { record: ServiceRecord; onSent: (record: ServiceRecord) => void }) {
   if (record.feedback) {
     const nameOf = (id: string) => record.therapistNames[record.therapistIds.indexOf(id)] ?? id;

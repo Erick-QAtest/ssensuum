@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { getReservation, getServices, reservationCalendarUrl, retryCheckout, syncPayment } from '../../lib/api';
 import { money } from '../../lib/format';
 import type { Reservation, Service } from '../../lib/types';
-import { whatsappUrl } from '../../lib/whatsapp';
+import { contactUrl, CONTACT_VIA, CONTACT_WRITE } from '../../lib/contact';
 
 const POLL_MS = 3000;
 const MAX_POLLS = 20;
@@ -73,7 +73,7 @@ export function PaymentResult({ reservationId, paymentId, returnStatus }: { rese
   const service = services.find((row) => row.id === reservation?.serviceId);
   const serviceName = service?.name ?? 'tu servicio';
   const details = reservation ? `${serviceName} · ${when(reservation.startsAt)}` : '';
-  const help = whatsappUrl(`Hola SSENSUUM, tengo una duda con mi reserva ${reservationId.slice(0, 8)}: ${details}`);
+  const help = contactUrl(`Hola SSENSUUM, tengo una duda con mi reserva ${reservationId.slice(0, 8)}: ${details}`);
   const pickAgainHref = reservation ? `/reservar?service=${reservation.serviceId}` : '/';
 
   let title = 'Verificando tu pago…';
@@ -83,15 +83,15 @@ export function PaymentResult({ reservationId, paymentId, returnStatus }: { rese
   if (error) {
     title = 'No encontramos tu reserva';
     message = 'Si ya pagaste, escríbenos y lo revisamos de inmediato.';
-    action = <a className="primaryButton" href={help} target="_blank" rel="noreferrer">Escribir por WhatsApp</a>;
+    action = <a className="primaryButton" href={help} target="_blank" rel="noreferrer">{CONTACT_WRITE}</a>;
   } else if (reservation?.status === 'CONFIRMED') {
     title = '¡Tu reserva está confirmada!';
     message = 'Recibimos tu anticipo. Te esperamos en Mexicaltzingo 2122-B, Col. Americana · estacionamiento en cajones 1, 2 y 3.';
     action = <a className="primaryButton" href="https://maps.app.goo.gl/2CLVeFkfyoiGDQqv6" target="_blank" rel="noreferrer">Cómo llegar</a>;
   } else if (reservation?.status === 'NEEDS_ATTENTION') {
     title = 'Recibimos tu pago';
-    message = 'Tu horario se ocupó mientras pagabas. Te escribimos por WhatsApp para darte otro horario o devolverte el anticipo.';
-    action = <a className="primaryButton" href={help} target="_blank" rel="noreferrer">Escribir por WhatsApp</a>;
+    message = `Tu horario se ocupó mientras pagabas. Te escribimos ${CONTACT_VIA} para darte otro horario o devolverte el anticipo.`;
+    action = <a className="primaryButton" href={help} target="_blank" rel="noreferrer">{CONTACT_WRITE}</a>;
   } else if (reservation?.status === 'EXPIRED' || reservation?.status === 'CANCELLED') {
     title = 'Tu apartado venció';
     message = 'No se completó el pago a tiempo y el horario se liberó. Puedes elegir otro.';

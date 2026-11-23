@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LegalPage } from '../../components/LegalPage';
 import { BUSINESS } from '../../lib/business';
-import { whatsappUrl } from '../../lib/whatsapp';
+import { CALL_URL, contactUrl, CONTACT_PHONE_DISPLAY } from '../../lib/contact';
 
 export const metadata: Metadata = {
   title: 'Aviso de privacidad · SSENSUUM',
@@ -11,9 +11,10 @@ export const metadata: Metadata = {
 };
 
 const responsible = BUSINESS.legalName ? `${BUSINESS.legalName}, con nombre comercial ${BUSINESS.commercialName}` : BUSINESS.commercialName;
+const byPhone = <>por mensaje (SMS o WhatsApp) al <a href={contactUrl('Hola SSENSUUM, quiero hacer una solicitud sobre mis datos personales.')}>{CONTACT_PHONE_DISPLAY}</a> o llamando al <a href={CALL_URL}>{CONTACT_PHONE_DISPLAY}</a></>;
 const contact = BUSINESS.privacyEmail
-  ? <>al correo <a href={`mailto:${BUSINESS.privacyEmail}`}>{BUSINESS.privacyEmail}</a> o por WhatsApp al <a href={whatsappUrl('Hola SSENSUUM, quiero hacer una solicitud sobre mis datos personales.')}>{BUSINESS.whatsappDisplay}</a></>
-  : <>por WhatsApp al <a href={whatsappUrl('Hola SSENSUUM, quiero hacer una solicitud sobre mis datos personales.')}>{BUSINESS.whatsappDisplay}</a></>;
+  ? <>al correo <a href={`mailto:${BUSINESS.privacyEmail}`}>{BUSINESS.privacyEmail}</a>, {byPhone}</>
+  : byPhone;
 
 export default function PrivacyNoticePage() {
   return (
@@ -29,7 +30,7 @@ export default function PrivacyNoticePage() {
       <section>
         <h2>2. Qué datos recabamos</h2>
         <ul>
-          <li><strong>Identificación y contacto:</strong> nombre, apellidos, teléfono (WhatsApp), correo electrónico y fecha de nacimiento.</li>
+          <li><strong>Identificación y contacto:</strong> nombre, apellidos, teléfono celular, correo electrónico y fecha de nacimiento.</li>
           <li><strong>Reservas y servicios:</strong> servicios elegidos, fechas y horarios, terapeuta, historial de visitas y tus preferencias para el servicio (por ejemplo, técnica, presión o zonas).</li>
           <li><strong>Pago:</strong> el monto, estado e identificador de tus pagos. Los pagos en línea los procesa Mercado Pago; SSENSUUM no recibe ni guarda los datos de tu tarjeta.</li>
           <li><strong>Membresía:</strong> fecha de inicio y vigencia de tu membresía.</li>
@@ -55,12 +56,12 @@ export default function PrivacyNoticePage() {
         </ul>
         <p>Finalidades adicionales, que no son necesarias para el servicio:</p>
         <ul>
-          <li>Enviarte promociones, novedades y beneficios del club, incluso por WhatsApp si lo aceptas al calificar tu visita.</li>
+          <li>Enviarte promociones, novedades y beneficios del club, incluso por mensaje (SMS o WhatsApp) si lo aceptas al calificar tu visita.</li>
           <li>Pedirte tu opinión sobre la experiencia mediante encuestas de satisfacción.</li>
         </ul>
         <p>
           Si no quieres que usemos tus datos para estas finalidades adicionales, escríbenos {contact} con el mensaje
-          “No deseo recibir promociones”, o desmarca la casilla de promociones por WhatsApp al calificar tu visita. Tu negativa no
+          “No deseo recibir promociones”, o desmarca la casilla de promociones al calificar tu visita. Tu negativa no
           afecta tus reservas ni los servicios que contratas.
         </p>
       </section>
@@ -71,7 +72,7 @@ export default function PrivacyNoticePage() {
         <ul>
           <li><strong>Mercado Pago</strong>, para procesar el pago de tu anticipo y, en su caso, su reembolso.</li>
           <li><strong>Proveedores que nos dan servicio</strong>, como el alojamiento del sitio web y del sistema de reservas, que tratan tus datos solo por cuenta de SSENSUUM y bajo nuestras instrucciones.</li>
-          <li><strong>WhatsApp</strong>, cuando tú eliges comunicarte con nosotros por ese medio.</li>
+          <li><strong>WhatsApp o tu compañía telefónica</strong>, cuando nos comunicamos contigo o tú con nosotros por mensaje o llamada.</li>
           <li><strong>Autoridades competentes</strong>, cuando una ley o un mandato de autoridad lo exija.</li>
         </ul>
         <p>Estas transferencias no requieren tu consentimiento conforme a la ley, por ser necesarias para darte el servicio o para cumplir obligaciones legales.</p>
@@ -100,7 +101,7 @@ export default function PrivacyNoticePage() {
         <h2>6. Uso de tecnologías en este sitio</h2>
         <p>
           Este sitio no usa cookies de publicidad ni de rastreo. Para mejorar el sitio contamos de forma anónima las visitas y
-          los clics en botones como “Reservar” o “WhatsApp”, sin guardar tu dirección IP ni ningún dato que te identifique. Para mostrar las tipografías usamos Google Fonts, y el botón “Ver mapa”
+          los clics en botones como “Reservar” o “Enviar mensaje”, sin guardar tu dirección IP ni ningún dato que te identifique. Para mostrar las tipografías usamos Google Fonts, y el botón “Ver mapa”
           abre Google Maps. Al usarlos, Google puede recibir datos técnicos como tu dirección IP, conforme a su política de privacidad.
         </p>
       </section>

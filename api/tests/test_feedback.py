@@ -1,4 +1,4 @@
-"""Calificación de cada servicio registrado: recepción la pide con un WhatsApp de un clic y el cliente
+"""Calificación de cada servicio registrado: recepción la pide con un mensaje de un clic (SMS o WhatsApp) y el cliente
 califica el masaje, a cada masajista y la limpieza, completa sus datos y acepta (o no) promociones."""
 from datetime import datetime
 from urllib.parse import unquote
@@ -6,6 +6,7 @@ from urllib.parse import unquote
 import pytest
 from fastapi.testclient import TestClient
 
+from app.config import settings
 from app.main import app
 
 PAID_AT = "2026-04-14T13:00:00-06:00"
@@ -49,11 +50,12 @@ def customer(client, record: dict) -> dict:
     return client.get(f"/customers/{record['customerId']}").json()
 
 
-def test_each_service_has_a_one_click_whatsapp_to_ask_for_the_rating(client):
+def test_each_service_has_a_one_click_sms_to_ask_for_the_rating(client):
     record = served(client)
     request = record["feedbackRequest"]
-    assert request["href"].startswith(f"https://wa.me/52{record['customerPhone']}?text=")
-    assert unquote(request["href"].split("?text=", 1)[1]) == request["text"]
+    assert request["channel"] == "sms"
+    assert request["href"].startswith(f"sms:+52{record['customerPhone']}?&body=")
+    assert unquote(request["href"].split("?&body=", 1)[1]) == request["text"]
     assert f"/?calificar={record['id']}" in request["text"]
     assert request["text"].startswith("Hola Iván, gracias por visitarnos en SSENSUUM.")
     assert record["feedbackRequestedAt"] is None
@@ -61,6 +63,14 @@ def test_each_service_has_a_one_click_whatsapp_to_ask_for_the_rating(client):
     marked = client.post(f"/admin/records/{record['id']}/feedback-request").json()
     assert marked["feedbackRequestedAt"]
     assert listed(client, record["id"])["feedbackRequestedAt"] == marked["feedbackRequestedAt"]
+
+
+def test_rating_request_goes_by_whatsapp_when_that_channel_is_active(client, monkeypatch):
+    monkeypatch.setattr(settings, "contact_channel", "whatsapp")
+    request = served(client)["feedbackRequest"]
+    assert request["channel"] == "whatsapp"
+    assert request["href"].startswith("https://wa.me/52")
+    assert unquote(request["href"].split("?text=", 1)[1]) == request["text"]
 
 
 def test_customer_rates_massage_therapist_and_cleanliness(client):

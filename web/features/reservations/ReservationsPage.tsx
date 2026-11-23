@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { AdminNav } from '../../components/AdminNav';
 import { getAdminReservations } from '../../lib/api';
+import { customerMessageUrl } from '../../lib/contact';
 import { money } from '../../lib/format';
 import type { AdminReservation } from '../../lib/types';
 import { localIsoDate } from '../booking/dates';
@@ -36,7 +37,7 @@ function formatPhone(phone: string) {
   return phone.replace(/^(\d{2})(\d{4})(\d{4})$/, '$1 $2 $3');
 }
 
-function customerWhatsapp(item: AdminReservation) {
+function customerMessage(item: AdminReservation) {
   if (!item.customer) return null;
   const name = item.customer.firstName;
   const when = `${dayLabel(item.startsAt).toLowerCase()} a las ${timeLabel(item.startsAt)}`;
@@ -49,7 +50,7 @@ function customerWhatsapp(item: AdminReservation) {
     // La calificación se pide con un clic desde Registro de servicios, al registrar el cobro.
     return null;
   }
-  return { label, href: `https://wa.me/52${item.customer.phone}?text=${encodeURIComponent(text)}` };
+  return { label, href: customerMessageUrl(item.customer.phone, text) };
 }
 
 export function ReservationsPage() {
@@ -125,7 +126,7 @@ export function ReservationsPage() {
                     const status = item.status === 'PENDING_PAYMENT' && !item.holdExpiresAt
                       ? { label: 'Sin anticipo', tone: 'wait' }
                       : STATUS[item.status] ?? { label: item.status, tone: 'wait' };
-                    const whatsapp = customerWhatsapp(item);
+                    const whatsapp = customerMessage(item);
                     return (
                       <tr key={item.id} data-testid="reservation-row">
                         <td><strong>{timeLabel(item.startsAt)}</strong></td>

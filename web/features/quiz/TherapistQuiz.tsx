@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { getAvailability, getServices, getTherapists, track } from '../../lib/api';
 import { money } from '../../lib/format';
 import type { Service, Therapist } from '../../lib/types';
-import { whatsappUrl, WHATSAPP_MESSAGES } from '../../lib/whatsapp';
+import { contactUrl, CONTACT_MESSAGES, CONTACT_VIA, CONTACT_WRITE } from '../../lib/contact';
 import { localIsoDate, timeLabel } from '../booking/dates';
 import {
   inWindow,
@@ -195,18 +195,18 @@ export function TherapistQuiz() {
             <p className="label">Tu recomendación</p>
             {!pick ? (
               <>
-                <h1 id="quiz-result" className="quizQuestion" tabIndex={-1} ref={headingRef}>Te ayudamos por WhatsApp.</h1>
+                <h1 id="quiz-result" className="quizQuestion" tabIndex={-1} ref={headingRef}>Te ayudamos {CONTACT_VIA}.</h1>
                 <div className="errorBox" role="alert">
                   {loadError ? 'No pudimos cargar la carta y el equipo en este momento.' : 'Estamos cargando la carta…'}
                 </div>
                 <a
                   className="btn btnBlock"
-                  href={whatsappUrl(WHATSAPP_MESSAGES.help)}
+                  href={contactUrl(CONTACT_MESSAGES.help)}
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => track('whatsapp_click', 'quiz')}
                 >
-                  Escribir por WhatsApp
+                  {CONTACT_WRITE}
                 </a>
               </>
             ) : (
@@ -288,12 +288,12 @@ export function TherapistQuiz() {
                   </Link>
                   <a
                     className="btn btnOutline btnBlock"
-                    href={whatsappUrl(quizMessage(therapist, pick.service, window_))}
+                    href={contactUrl(quizMessage(therapist, pick.service, window_))}
                     target="_blank"
                     rel="noreferrer"
                     onClick={() => track('whatsapp_click', 'quiz')}
                   >
-                    Prefiero escribir por WhatsApp
+                    Prefiero escribir {CONTACT_VIA}
                   </a>
                 </div>
 

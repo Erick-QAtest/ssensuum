@@ -34,7 +34,7 @@ export type Customer = {
   membershipExpiresOn: string | null;
   notes: string | null;
   acquisitionSource: string | null;
-  // Permiso para promociones por WhatsApp: null = no se le ha preguntado.
+  // Permiso para promociones por mensaje (SMS o WhatsApp): null = no se le ha preguntado.
   whatsappOptIn: boolean | null;
   whatsappOptInAt: string | null;
   createdAt: string;
@@ -195,8 +195,8 @@ export type ServiceRecord = ServiceRecordInput & {
   tipTotal: number;
   createdAt: string;
   feedback: VisitFeedback | null;
-  // WhatsApp listo para pedir la calificación con un clic; null si ya calificó.
-  feedbackRequest: { href: string | null; text: string } | null;
+  // Mensaje (SMS o WhatsApp) listo para pedir la calificación con un clic; null si ya calificó.
+  feedbackRequest: { href: string | null; text: string; channel: 'sms' | 'whatsapp' } | null;
   feedbackRequestedAt: string | null;
 };
 

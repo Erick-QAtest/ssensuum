@@ -1,12 +1,12 @@
 import json
 from datetime import datetime
 from typing import Optional
-from urllib.parse import quote
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..config import settings
+from ..domain import notices
 from ..domain.customers import normalize_email
 from ..domain.errors import ConflictError, NotFoundError, ValidationError
 from ..domain.marketing import SOURCES, clean_source
@@ -48,16 +48,10 @@ def request_message(name: str, record_id: str) -> str:
     )
 
 
-def whatsapp_link(phone: Optional[str], text: str) -> Optional[str]:
-    """Abre WhatsApp con el mensaje listo para un celular de México (10 dígitos); None si no hay teléfono."""
-    if not phone:
-        return None
-    return f"https://wa.me/52{phone}?text={quote(text)}"
-
-
 def feedback_request(db: Session, record: ServiceRecord) -> dict:
     text = request_message(first_name(db, record), record.id)
-    return {"href": whatsapp_link(record.customer_phone, text), "text": text}
+    channel = "whatsapp" if settings.contact_channel == "whatsapp" else "sms"
+    return {"href": notices.customer_link(channel, record.customer_phone, text), "text": text, "channel": channel}
 
 
 def feedback_by_record(db: Session, record_ids: list[str]) -> dict[str, VisitFeedback]:

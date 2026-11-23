@@ -86,7 +86,7 @@ function postJson<T>(path: string, body: unknown, errorMessage: string) {
   return sendJson<T>('POST', path, body, errorMessage);
 }
 
-// Calificación de la visita: el id del servicio registrado llega en el WhatsApp que manda recepción.
+// Calificación de la visita: el id del servicio registrado llega en el mensaje que manda recepción.
 export function getFeedbackContext(visitId: string) {
   return sendJson<FeedbackContext>('GET', `/feedback/${encodeURIComponent(visitId)}`, undefined, 'No encontramos tu visita');
 }

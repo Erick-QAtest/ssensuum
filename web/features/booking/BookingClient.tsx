@@ -6,7 +6,7 @@ import { ApiError, getAvailability, getServices, getTherapists, paymentsEnabled,
 import { money } from '../../lib/format';
 import { scheduleSummary } from '../../lib/schedule';
 import type { Service, Therapist } from '../../lib/types';
-import { whatsappUrl } from '../../lib/whatsapp';
+import { CALL_URL, contactUrl, CONTACT_PHONE_DISPLAY, CONTACT_VIA } from '../../lib/contact';
 import { localIsoDate, longDateLabel, next14Days, timeLabel } from './dates';
 import { TherapistAvatar } from '../../components/TherapistAvatar';
 import { loadQuizAnswers } from '../quiz/quiz';
@@ -81,7 +81,7 @@ export function BookingClient({ serviceId, therapistId, initialDate, initialTime
   }
 
   const therapistLabel = noPreference ? 'Sin preferencia' : selectedTherapists.map((row) => row.name).join(' + ');
-  const confirmUrl = whatsappUrl([
+  const confirmUrl = contactUrl([
     'Hola SSENSUUM, quiero reservar:',
     `• ${service.name}`,
     `• ${dateIso ? longDateLabel(dateIso) : ''}, ${time ? timeLabel(time) : ''}`,
@@ -236,8 +236,8 @@ export function BookingClient({ serviceId, therapistId, initialDate, initialTime
             </dl>
             {paymentsOff ? (
               <>
-                <a className="primaryButton whatsappConfirm" href={confirmUrl} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', 'reserva-confirmar')}>Confirmar por WhatsApp</a>
-                <p className="summaryNote">Te respondemos por WhatsApp para confirmar tu horario y el anticipo de {money(service.deposit)}.</p>
+                <a className="primaryButton whatsappConfirm" href={confirmUrl} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', 'reserva-confirmar')}>Confirmar {CONTACT_VIA}</a>
+                <p className="summaryNote">Te respondemos {CONTACT_VIA} para confirmar tu horario y el anticipo de {money(service.deposit)}. Si prefieres, llámanos al <a href={CALL_URL}>{CONTACT_PHONE_DISPLAY}</a>.</p>
               </>
             ) : (
               <>
@@ -247,12 +247,12 @@ export function BookingClient({ serviceId, therapistId, initialDate, initialTime
                     <input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" placeholder="¿Cómo te llamas?" required />
                   </label>
                   <label>
-                    <span>WhatsApp</span>
+                    <span>Celular</span>
                     <input type="tel" inputMode="tel" value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel-national" placeholder="33 1234 5678" required aria-describedby="phone-hint" />
                   </label>
                 </div>
                 {/* El botón de pago está deshabilitado hasta tener nombre y 10 dígitos: se dice por qué. */}
-                {!canPay && !paying ? <p className="summaryNote" id="phone-hint">Escribe tu nombre y tu WhatsApp a 10 dígitos para pagar el anticipo.</p> : null}
+                {!canPay && !paying ? <p className="summaryNote" id="phone-hint">Escribe tu nombre y tu celular a 10 dígitos para pagar el anticipo.</p> : null}
                 {payError ? <div className="errorBox" role="alert">{payError}</div> : null}
                 <button type="button" className="primaryButton checkoutButton" disabled={!canPay} onClick={pay}>
                   {paying ? 'Abriendo Mercado Pago…' : `Pagar anticipo ${money(service.deposit)}`}
@@ -261,7 +261,7 @@ export function BookingClient({ serviceId, therapistId, initialDate, initialTime
                   Pago seguro con Mercado Pago. El restante lo pagas en el club con tarjeta, transferencia, efectivo o terminal; si eres miembro, se ajusta a tu precio. Puedes cancelar o cambiar tu horario sin costo hasta 3 horas antes.
                   Al pagar aceptas los <Link href="/terminos" target="_blank">términos de reserva</Link> y el <Link href="/aviso-de-privacidad" target="_blank">aviso de privacidad</Link>.
                 </p>
-                <a className="summaryLink" href={confirmUrl} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', 'reserva-alterna')}>¿Prefieres confirmar por WhatsApp?</a>
+                <a className="summaryLink" href={confirmUrl} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', 'reserva-alterna')}>¿Prefieres confirmar {CONTACT_VIA}?</a>
               </>
             )}
           </section>

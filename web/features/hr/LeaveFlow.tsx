@@ -58,7 +58,7 @@ export function LeaveFlow({ member, onDone, onCancel }: Props) {
           <li className={blocked ? 'wait' : 'ok'} data-testid="leave-reservations">
             {upcoming > 0 ? (
               <>
-                Tiene {upcoming === 1 ? '1 reserva próxima' : `${upcoming} reservas próximas`}. Avisa a cada cliente (desde <Link href="/admin/reservas">Reservas</Link> sale su WhatsApp) y acuerda quién lo atiende o si cambia de horario:
+                Tiene {upcoming === 1 ? '1 reserva próxima' : `${upcoming} reservas próximas`}. Avisa a cada cliente (desde <Link href="/admin/reservas">Reservas</Link> sale el mensaje para cada uno) y acuerda quién lo atiende o si cambia de horario:
                 <ul>
                   {check.upcomingReservations.map((row) => (
                     <li key={row.id}>{when(row.startsAt)} · {row.serviceName}{row.customerName ? ` · ${row.customerName}` : ''}</li>

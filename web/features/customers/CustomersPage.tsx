@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { getCustomerFunnel, getMarketingMeta, searchCustomers } from '../../lib/api';
+import { customerMessageUrl } from '../../lib/contact';
 import type { Customer, CustomerWithStage, FunnelStage, FunnelSummary, MarketingOption } from '../../lib/types';
 import { AdminNav } from '../../components/AdminNav';
 import { localIsoDate } from '../booking/dates';
@@ -61,7 +62,7 @@ function FunnelCard({ funnel, stage, onSelect }: { funnel: FunnelSummary | null;
 
 function renewUrl(customer: Customer) {
   const text = `Hola ${customer.firstName}, tu membresía Private Club de SSENSUUM ya venció. Renuévala para seguir con masajes a $1,200 y tu masaje de cumpleaños de regalo. ¿Te la activamos?`;
-  return `https://wa.me/52${customer.phone}?text=${encodeURIComponent(text)}`;
+  return customerMessageUrl(customer.phone, text);
 }
 
 export function CustomersPage() {
@@ -70,7 +71,7 @@ export function CustomersPage() {
   // Origen: red de la que llegó (?source=instagram desde Marketing) o "sin_origen".
   const [source, setSource] = useState('');
   const [sources, setSources] = useState<MarketingOption[]>([]);
-  // Lista para promociones: quienes aceptaron (o rechazaron) WhatsApp al calificar su visita.
+  // Lista para promociones: quienes aceptaron (o rechazaron) mensajes al calificar su visita.
   const [whatsapp, setWhatsapp] = useState<'' | 'si' | 'no'>('');
   const [customers, setCustomers] = useState<CustomerWithStage[] | null>(null);
   const [funnel, setFunnel] = useState<FunnelSummary | null>(null);
@@ -134,7 +135,7 @@ export function CustomersPage() {
             {sources.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
             <option value="sin_origen">Sin origen registrado</option>
           </select>
-          <label className="adminSub" htmlFor="whatsapp-filter">Promociones por WhatsApp</label>
+          <label className="adminSub" htmlFor="whatsapp-filter">Promociones por mensaje</label>
           <select
             id="whatsapp-filter"
             className="adminSearch adminSelect"
@@ -189,7 +190,7 @@ export function CustomersPage() {
           {customers && customers.length > 0 ? (
             <div className="adminTableWrap">
               <table className="adminTable">
-                <thead><tr><th>Nombre</th><th>Etapa</th><th>Visitas</th><th>Origen</th><th>Teléfono</th><th>WhatsApp promos</th><th>Membresía</th><th>Correo</th><th>Cumpleaños</th><th>Notas</th></tr></thead>
+                <thead><tr><th>Nombre</th><th>Etapa</th><th>Visitas</th><th>Origen</th><th>Teléfono</th><th>Acepta promos</th><th>Membresía</th><th>Correo</th><th>Cumpleaños</th><th>Notas</th></tr></thead>
                 <tbody>
                   {customers.map((customer) => (
                     <tr key={customer.id} data-testid="customer-row">

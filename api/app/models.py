@@ -58,7 +58,7 @@ class Customer(Base):
     quiz_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     # Cómo nos conoció (domain/marketing.SOURCES): la primera red registrada, no se sobrescribe sola.
     acquisition_source: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
-    # Permiso para mandarle promociones por WhatsApp: None = no se le ha preguntado.
+    # Permiso para mandarle promociones por mensaje (WhatsApp o SMS); el nombre de la columna se conserva: None = no se le ha preguntado.
     whatsapp_opt_in: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True)
     whatsapp_opt_in_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -83,7 +83,7 @@ class Reservation(Base):
 
 
 class VisitFeedback(Base):
-    """Calificación que deja el cliente de un servicio registrado, desde el WhatsApp que le manda recepción."""
+    """Calificación que deja el cliente de un servicio registrado, desde el mensaje que le manda recepción."""
 
     __tablename__ = "visit_feedback"
 

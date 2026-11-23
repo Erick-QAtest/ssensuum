@@ -123,3 +123,15 @@ def calendar_file(reservation_id: str, service: str, starts: datetime, ends: dat
         "END:VCALENDAR",
     ]
     return "\r\n".join(lines) + "\r\n"
+
+
+def whatsapp_link(phone: Optional[str], text: str) -> Optional[str]:
+    """Abre WhatsApp con el mensaje listo para un celular de México (10 dígitos); None si no hay teléfono."""
+    if not phone:
+        return None
+    return f"https://wa.me/52{phone}?text={quote(text)}"
+
+
+def customer_link(channel: str, phone: Optional[str], text: str) -> Optional[str]:
+    """Enlace de un clic para escribirle al cliente por el canal activo; cualquier valor que no sea "whatsapp" usa SMS."""
+    return whatsapp_link(phone, text) if channel == "whatsapp" else sms_link(phone, text)

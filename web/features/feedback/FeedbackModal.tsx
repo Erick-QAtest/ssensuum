@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { CloseIcon } from '../../components/icons';
 import { ApiError, getFeedbackContext, sendFeedback, track } from '../../lib/api';
 import type { FeedbackContext } from '../../lib/types';
-import { whatsappUrl } from '../../lib/whatsapp';
+import { contactUrl, CONTACT_WRITE } from '../../lib/contact';
 import { StarRating } from './StarRating';
 
-// Se abre desde el WhatsApp que recepción manda desde Registro de servicios: /?calificar=<id del servicio registrado>.
+// Se abre desde el mensaje (SMS o WhatsApp) que recepción manda desde Registro de servicios: /?calificar=<id del servicio registrado>.
 export const FEEDBACK_PARAM = 'calificar';
 
 type Step = 'form' | 'thanks' | 'answered';
@@ -151,7 +151,7 @@ export function FeedbackModal() {
             <label className="feedbackConsent">
               <input type="checkbox" checked={whatsappOptIn} onChange={(event) => setWhatsappOptIn(event.target.checked)} />
               <span>
-                Acepto recibir promociones y novedades de SSENSUUM por WhatsApp. Puedes darte de baja cuando quieras.{' '}
+                Acepto recibir promociones y novedades de SSENSUUM por mensaje (SMS o WhatsApp). Puedes darte de baja cuando quieras.{' '}
                 <a href="/aviso-de-privacidad" target="_blank" rel="noreferrer">Aviso de privacidad</a>
               </span>
             </label>
@@ -173,8 +173,8 @@ export function FeedbackModal() {
               {context.therapistIds.length === 1 && therapist ? `Reservar de nuevo con ${therapist}` : 'Reservar mi próxima visita'}
             </a>
             {happy ? null : (
-              <a className="btn btnOutline btnBlock" href={whatsappUrl('Hola SSENSUUM, quiero contarles cómo me fue en mi visita.')} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', 'calificacion')}>
-                Escribir por WhatsApp
+              <a className="btn btnOutline btnBlock" href={contactUrl('Hola SSENSUUM, quiero contarles cómo me fue en mi visita.')} target="_blank" rel="noreferrer" onClick={() => track('whatsapp_click', 'calificacion')}>
+                {CONTACT_WRITE}
               </a>
             )}
           </div>
