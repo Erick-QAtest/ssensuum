@@ -18,10 +18,12 @@ import { landingOrder } from './teamOrder';
 const NAV = [
   { href: '#equipo', label: 'Terapeutas' },
   { href: '#masajes', label: 'Carta' },
+  { href: '#para-dos', label: 'Para dos' },
   { href: '#membresia', label: 'Membresía' },
   { href: '#ubicacion', label: 'Cómo llegar' },
 ];
 const BOOK_HREF = `/reservar?service=${SPECIAL_ID}`;
+const DUO_IDS = ['couples-massage', 'four-hands'];
 const SOCIAL_ICONS = { Instagram: InstagramIcon, TikTok: TikTokIcon, Facebook: FacebookIcon, X: XIcon };
 const MAPS_URL = 'https://maps.app.goo.gl/2CLVeFkfyoiGDQqv6';
 
@@ -95,6 +97,8 @@ export function Catalog() {
 
   const special = services.find((service) => service.id === SPECIAL_ID);
   const massages = useMemo(() => services.filter((service) => service.category === MASSAGE && service.id !== SPECIAL_ID), [services]);
+  // Experiencias con dos terapeutas: se promocionan aparte de la carta.
+  const duo = useMemo(() => DUO_IDS.map((id) => services.find((service) => service.id === id)).filter((service): service is Service => Boolean(service)), [services]);
 
   return (
     <main className="club">
@@ -227,6 +231,32 @@ export function Catalog() {
               </p>
               <button type="button" className="btn" onClick={() => { track('reserve_click', SPECIAL_ID); router.push(BOOK_HREF); }}>Reservar</button>
             </article>
+          </div>
+        </section>
+      ) : null}
+
+      {/* 6b. Para dos: parejas y 4 manos */}
+      {duo.length ? (
+        <section className="section" id="para-dos" aria-labelledby="duo-title">
+          <div className="wrap">
+            <div className="sectionHead">
+              <h2 id="duo-title">Dos terapeutas, una hora.</h2>
+              <p className="sectionLead">Ven con alguien o déjate atender por dos.</p>
+            </div>
+            <div className="duoGrid">
+              {duo.map((service) => (
+                <article className="firstVisit duoCard" key={service.id} data-testid="duo-card">
+                  <span className="duoTag">{service.people > 1 ? 'Para 2 personas · 2 terapeutas' : 'Para ti · 2 terapeutas'}</span>
+                  <h3>{service.name}</h3>
+                  <p>{service.description}</p>
+                  <p className="priceLine">
+                    <span className="price">{money(service.publicPrice)}</span>
+                    <span>{service.durationMinutes === 60 ? '1 h' : `${service.durationMinutes} min`} · anticipo {money(service.deposit)}</span>
+                  </p>
+                  <a className="btn" href={`/reservar?service=${service.id}`} onClick={() => track('reserve_click', `duo:${service.id}`)}>Reservar</a>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
       ) : null}

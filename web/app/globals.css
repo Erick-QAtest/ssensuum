@@ -301,6 +301,10 @@ svg { width: 1em; height: 1em; }
 .firstVisit h3 { margin: 0; color: var(--ink); font-family: var(--serif); font-size: 36px; font-weight: 400; line-height: 1.1; }
 .firstVisit .btn { justify-self: start; }
 .firstVisit p { margin: 0; }
+.duoGrid { display: grid; gap: 16px; }
+.duoCard { align-content: start; }
+.duoCard h3 { font-size: 32px; }
+.duoTag { justify-self: start; padding: 6px 12px; border-radius: 999px; background: var(--accent); color: var(--brown); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
 .priceLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
 .price { color: var(--brown); font-family: var(--serif); font-size: 36px; line-height: 1; }
 .memberPrice { color: var(--muted); font-weight: 700; }
@@ -431,6 +435,8 @@ a.memberPrice { display: inline-flex; align-items: center; min-height: 44px; }
   .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .location { grid-template-columns: 1.1fr .9fr; gap: 48px; }
   .firstVisit { padding: 32px; max-width: 760px; }
+  .duoGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .duoCard { max-width: none; }
 }
 
 @media (min-width: 1200px) {
