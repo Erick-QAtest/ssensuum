@@ -11,6 +11,13 @@ MINIMUM_LEAD_TIME = timedelta(hours=3)
 RESCHEDULE_CUTOFF = timedelta(hours=3)
 DEFAULT_CABIN_ID = "cabin-1"
 PAYMENT_HOLD = timedelta(minutes=15)
+# Servicios en los que se atiende a dos personas a la vez (cada una con su terapeuta).
+COUPLES_SERVICES = frozenset({"couples-massage"})
+
+
+def people_for(service_id: str) -> int:
+    """Cuántas personas recibe el servicio: 2 en parejas, 1 en todos los demás (4 manos incluido)."""
+    return 2 if service_id in COUPLES_SERVICES else 1
 
 
 def ensure_tz(dt: datetime) -> datetime:

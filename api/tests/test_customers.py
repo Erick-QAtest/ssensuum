@@ -127,5 +127,9 @@ def test_search_customers(client):
     assert [row["phone"] for row in by_phone] == [phone]
 
     assert len(client.get("/customers", params={"q": tag, "limit": 1}).json()) == 1
+    # Nombre y apellido juntos, y el teléfono escrito a medias, también encuentran al cliente.
+    assert [row["phone"] for row in client.get("/customers", params={"q": f"zoe{tag} prue"}).json()] == [phone]
+    partial = f"{phone[:2]} {phone[2:6]}-{phone[6:8]}"
+    assert phone in [row["phone"] for row in client.get("/customers", params={"q": partial, "limit": 200}).json()]
     assert client.get("/customers", params={"q": "sin-coincidencias-" + tag}).json() == []
     assert client.get("/customers", params={"limit": 0}).status_code == 422

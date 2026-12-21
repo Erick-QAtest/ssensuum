@@ -15,9 +15,10 @@ def get_by_phone(db: Session, phone: str) -> Optional[Customer]:
 
 
 def search(db: Session, query: Optional[str], limit: Optional[int] = None, offset: int = 0) -> list[Customer]:
+    """Cada palabra debe aparecer en el nombre, el apellido o el teléfono: "ana lop" encuentra a Ana López."""
     statement = select(Customer)
-    if query:
-        pattern = f"%{query}%"
+    for term in (query or "").split():
+        pattern = f"%{term}%"
         statement = statement.where(
             or_(
                 Customer.phone.like(pattern),

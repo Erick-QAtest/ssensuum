@@ -8,6 +8,8 @@ export type Service = {
   memberPrice: number;
   deposit: number;
   therapistsRequired: number;
+  // Personas que reciben el servicio: 2 en masaje de parejas.
+  people: number;
   details: string | null;
 };
 
@@ -148,11 +150,15 @@ export type ServiceRecordInput = {
   tipMethod: PaymentMethod | null;
   notes: string | null;
   customerSource?: string | null;
+  // Segunda persona del masaje de parejas.
+  companionName?: string | null;
+  companionPhone?: string | null;
 };
 
 export type ServiceRecord = ServiceRecordInput & {
   id: string;
   customerId: string | null;
+  companionCustomerId: string | null;
   serviceName: string;
   therapistNames: string[];
   tipTotal: number;

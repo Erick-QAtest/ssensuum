@@ -124,6 +124,11 @@ class ServiceRecord(Base):
     tip_method: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=datetime.utcnow)
+    # Masaje de parejas: la segunda persona atendida al mismo tiempo. También queda como cliente
+    # y la visita le cuenta a los dos; el monto es uno solo para la pareja.
+    companion_customer_id: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    companion_name: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    companion_phone: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
 
 
 class StaffProfile(Base):

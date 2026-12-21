@@ -38,6 +38,12 @@ export function searchCustomers(query: string, stage?: FunnelStage, source?: str
   return getJson<CustomerWithStage[]>(`/customers?${params.toString()}`, 'No se pudo cargar la lista de clientes');
 }
 
+// Pocas coincidencias por nombre o teléfono, para sugerir clientes mientras se escribe.
+export function suggestCustomers(query: string) {
+  const params = new URLSearchParams({ q: query.trim(), limit: '6' });
+  return getJson<CustomerWithStage[]>(`/customers?${params.toString()}`, 'No se pudieron buscar clientes');
+}
+
 export function getCustomerFunnel(source?: string) {
   const params = source ? `?${new URLSearchParams({ source }).toString()}` : '';
   return getJson<FunnelSummary>(`/customers/funnel${params}`, 'No se pudo cargar el funnel de clientes');

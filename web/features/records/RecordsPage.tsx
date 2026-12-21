@@ -136,7 +136,10 @@ export function RecordsPage() {
                   {items.map((record) => (
                     <tr key={record.id} data-testid="record-row">
                       <td>{paidAtLabel(record.paidAt)}</td>
-                      <td>{record.customerName}<small className="adminSub">{formatPhone(record.customerPhone)}</small></td>
+                      <td>
+                        {record.customerName}{record.companionName ? ` y ${record.companionName}` : ''}
+                        <small className="adminSub">{formatPhone(record.customerPhone)}{record.companionPhone ? ` · ${formatPhone(record.companionPhone)}` : ''}</small>
+                      </td>
                       <td>{record.serviceName}<small className="adminSub">{record.therapistNames.join(' + ')}</small></td>
                       <td><strong>{money(record.amount)}</strong><small className="adminSub">{methodLabel(record.paymentMethod)}</small></td>
                       <td>

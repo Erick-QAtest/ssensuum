@@ -134,7 +134,7 @@ def journal(db: Session, until: date) -> list[Entry]:
         records = records_repo.list_paid_between(db, start, datetime.combine(until + timedelta(days=1), time.min, tzinfo=TZ))
         for record in records:
             day = ensure_tz(record.paid_at).date()
-            memo = f"{record.service_name} · {record.customer_name}"
+            memo = f"{record.service_name} · {records_repo.customer_label(record)}"
             entries.append(
                 Entry(day, memo, ("operacion", "Cobros por servicios"))
                 .debit(PAYMENT_METHOD_ACCOUNT[record.payment_method], record.amount)
