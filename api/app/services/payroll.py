@@ -38,7 +38,7 @@ def _settle_weeks(db: Session, first_monday: date, weeks: int) -> list[dict]:
                 "recordId": record.id,
                 "paidAt": service_at.isoformat(),
                 "serviceName": record.service_name,
-                "customerName": record.customer_name,
+                "customerName": records_repo.customer_label(record),
                 "tip": tips.get(therapist_id, 0),
             })
 

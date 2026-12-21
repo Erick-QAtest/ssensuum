@@ -6,7 +6,7 @@ from .domain.finance import CASH_ACCOUNTS, EXPENSE_CATEGORIES, MOVEMENT_KINDS, O
 from .domain.hr import DOCUMENT_CATEGORIES
 from datetime import datetime
 
-from .domain.rules import TZ
+from .domain.rules import TZ, people_for
 from .domain.schedule import load as load_schedule
 from .domain.schedule import on_vacation
 from .domain.rules import ensure_tz, hold_expired
@@ -27,6 +27,7 @@ def service_payload(service: Service) -> dict:
         "memberPrice": service.member_price,
         "deposit": service.deposit,
         "therapistsRequired": service.therapists_required,
+        "people": people_for(service.id),
         "details": service.details,
     }
 
@@ -115,6 +116,9 @@ def record_payload(
         "customerId": record.customer_id,
         "customerName": record.customer_name,
         "customerPhone": record.customer_phone,
+        "companionCustomerId": record.companion_customer_id,
+        "companionName": record.companion_name,
+        "companionPhone": record.companion_phone,
         "serviceId": record.service_id,
         "serviceName": record.service_name,
         "therapistIds": ids,

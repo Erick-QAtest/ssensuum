@@ -1,3 +1,4 @@
+import re
 import uuid
 from datetime import datetime
 from typing import Optional
@@ -18,6 +19,7 @@ from ..repositories import reservations as reservations_repo
 from ..schemas import CustomerCreate, CustomerUpdate
 
 DUPLICATE_PHONE = "Ya existe un cliente con ese teléfono"
+_PHONE_LIKE = re.compile(r"[\d\s()+-]*\d[\d\s()+-]*")
 
 
 def _clean_phone(value: str) -> str:
@@ -102,8 +104,8 @@ def search_customers(
         raise ValidationError("Etapa no reconocida")
     _check_source_filter(source)
     text = (query or "").strip()
-    # Permite buscar por teléfono aunque venga con espacios, guiones o +52.
-    phone = normalize_phone(text)
+    # Permite buscar por teléfono aunque venga con espacios, guiones o +52, completo o en parte.
+    phone = normalize_phone(text) or (re.sub(r"\D", "", text) if _PHONE_LIKE.fullmatch(text) else None)
     if stage or source or whatsapp:
         customers = [
             row for row in customers_repo.search(db, phone or text or None)
@@ -207,7 +209,9 @@ def _with_summaries(db: Session, customers: list[Customer]) -> list[tuple[Custom
     ids = [customer.id for customer in customers]
     records: dict[str, list[ServiceRecord]] = {}
     for record in records_repo.list_for_customers(db, ids) if ids else []:
-        records.setdefault(record.customer_id, []).append(record)
+        # En parejas la visita le cuenta a las dos personas.
+        for owner in {record.customer_id, record.companion_customer_id} - {None}:
+            records.setdefault(owner, []).append(record)
     reservations: dict[str, list[Reservation]] = {}
     for reservation in reservations_repo.list_for_customers(db, ids) if ids else []:
         reservations.setdefault(reservation.customer_id, []).append(reservation)

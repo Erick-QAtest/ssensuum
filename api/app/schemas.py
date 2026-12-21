@@ -189,6 +189,9 @@ class ServiceRecordCreate(BaseModel):
     notes: Optional[str] = None
     # "¿Cómo nos conoció?": solo se guarda si el cliente aún no tiene origen.
     customer_source: Optional[str] = Field(default=None, alias="customerSource")
+    # Segunda persona del masaje de parejas; en los demás servicios se ignora.
+    companion_name: Optional[str] = Field(default=None, alias="companionName", max_length=200)
+    companion_phone: Optional[str] = Field(default=None, alias="companionPhone")
 
     model_config = {"populate_by_name": True}
 

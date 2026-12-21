@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from ..domain.customers import normalize_phone
 from ..domain.marketing import clean_source
 from ..domain.errors import NotFoundError, ValidationError
-from ..domain.rules import TZ, parse_iso_datetime
+from ..domain.rules import TZ, parse_iso_datetime, people_for
 from ..models import Customer, ServiceRecord
 from ..repositories import catalog as catalog_repo
 from ..repositories import customers as customers_repo
@@ -44,6 +44,24 @@ def _link_customer(db: Session, name: str, phone: str, source: Optional[str]) ->
     return customers_repo.save(db, customer).id
 
 
+def _companion(payload: ServiceRecordCreate, service_id: str, phone: str) -> tuple[Optional[str], Optional[str]]:
+    """Segunda persona del masaje de parejas: nombre obligatorio, teléfono opcional (si lo dan, queda como cliente)."""
+    if people_for(service_id) < 2:
+        return None, None
+    name = " ".join((payload.companion_name or "").split())
+    if not name:
+        raise ValidationError("Escribe el nombre de la segunda persona")
+    raw_phone = (payload.companion_phone or "").strip()
+    if not raw_phone:
+        return name, None
+    companion_phone = normalize_phone(raw_phone)
+    if not companion_phone:
+        raise ValidationError("El teléfono de la segunda persona debe tener 10 dígitos")
+    if companion_phone == phone:
+        raise ValidationError("La segunda persona necesita otro teléfono (o déjalo vacío)")
+    return name, companion_phone
+
+
 def _apply(db: Session, record: ServiceRecord, payload: ServiceRecordCreate) -> ServiceRecord:
     name = " ".join(payload.customer_name.split())
     if not name:
@@ -59,6 +77,8 @@ def _apply(db: Session, record: ServiceRecord, payload: ServiceRecordCreate) -> 
     therapist_ids = list(dict.fromkeys(payload.therapist_ids))
     if not therapist_ids:
         raise ValidationError("Elige al menos un terapeuta")
+    if len(therapist_ids) < service.therapists_required:
+        raise ValidationError(f"{service.name} lleva {service.therapists_required} terapeutas")
     for therapist_id in therapist_ids:
         if not catalog_repo.therapist_exists(db, therapist_id):
             raise ValidationError("Terapeuta no encontrado")
@@ -75,6 +95,7 @@ def _apply(db: Session, record: ServiceRecord, payload: ServiceRecordCreate) -> 
         paid_at = parse_iso_datetime(payload.paid_at)
     except ValueError:
         raise ValidationError("La fecha de cobro no es válida")
+    companion_name, companion_phone = _companion(payload, service.id, phone)
 
     record.customer_name = name
     record.customer_phone = phone
@@ -82,6 +103,9 @@ def _apply(db: Session, record: ServiceRecord, payload: ServiceRecordCreate) -> 
     if payload.customer_source and payload.customer_source.strip() and not source:
         raise ValidationError("Origen no reconocido")
     record.customer_id = _link_customer(db, name, phone, source)
+    record.companion_name = companion_name
+    record.companion_phone = companion_phone
+    record.companion_customer_id = _link_customer(db, companion_name, companion_phone, None) if companion_name and companion_phone else None
     record.service_id = service.id
     record.service_name = service.name
     record.therapist_ids_json = json.dumps(therapist_ids)

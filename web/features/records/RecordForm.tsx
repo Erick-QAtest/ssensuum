@@ -1,8 +1,10 @@
 'use client';
 
 import { FormEvent, WheelEvent, useEffect, useMemo, useState } from 'react';
-import { getMarketingMeta, searchCustomers, saveServiceRecord } from '../../lib/api';
+import { getMarketingMeta, saveServiceRecord } from '../../lib/api';
+import { money } from '../../lib/format';
 import type { MarketingOption, PaymentMethod, Service, ServiceRecord, Therapist } from '../../lib/types';
+import { CustomerFields, customerName, digits, useKnownCustomer } from './CustomerFields';
 import { PAYMENT_METHODS, localDateTimeInput } from './records';
 
 type Props = {
@@ -18,10 +20,6 @@ function keepAmount(event: WheelEvent<HTMLInputElement>) {
   event.currentTarget.blur();
 }
 
-function digits(value: string) {
-  return value.replace(/\D/g, '').slice(-10);
-}
-
 export function RecordForm({ services, therapists, editing, onSaved, onCancel }: Props) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -33,9 +31,9 @@ export function RecordForm({ services, therapists, editing, onSaved, onCancel }:
   const [tips, setTips] = useState<Record<string, string>>({});
   const [tipMethod, setTipMethod] = useState<PaymentMethod>('efectivo');
   const [notes, setNotes] = useState('');
-  const [knownCustomer, setKnownCustomer] = useState('');
-  // Origen ya registrado del cliente: si existe, no se vuelve a preguntar.
-  const [knownSource, setKnownSource] = useState<string | null>(null);
+  // Masaje de parejas: la segunda persona (nombre obligatorio, celular opcional).
+  const [companionName, setCompanionName] = useState('');
+  const [companionPhone, setCompanionPhone] = useState('');
   const [customerSource, setCustomerSource] = useState('');
   const [sources, setSources] = useState<MarketingOption[]>([]);
   const [error, setError] = useState('');
@@ -45,6 +43,7 @@ export function RecordForm({ services, therapists, editing, onSaved, onCancel }:
     setName(''); setPhone(''); setServiceId(''); setTherapistIds([]);
     setPaidAt(localDateTimeInput(new Date().toISOString()));
     setAmount(''); setPaymentMethod('efectivo'); setTips({}); setTipMethod('efectivo'); setNotes(''); setCustomerSource('');
+    setCompanionName(''); setCompanionPhone('');
     setError('');
   }
 
@@ -64,34 +63,32 @@ export function RecordForm({ services, therapists, editing, onSaved, onCancel }:
     setTips(Object.fromEntries(editing.tips.map((tip) => [tip.therapistId, String(tip.amount)])));
     setTipMethod(editing.tipMethod ?? 'efectivo');
     setNotes(editing.notes ?? '');
+    setCompanionName(editing.companionName ?? '');
+    setCompanionPhone(editing.companionPhone ?? '');
     setError('');
   }, [editing]);
 
+  const service = services.find((row) => row.id === serviceId);
+  const forTwo = (service?.people ?? 1) > 1;
+
   // Al escribir un teléfono ya registrado se completa el nombre del cliente.
+  const known = useKnownCustomer(phone);
+  const knownCustomer = known ? customerName(known) : '';
+  // Origen ya registrado del cliente: si existe, no se vuelve a preguntar.
+  const knownSource = known?.acquisitionSource ?? null;
   useEffect(() => {
-    const number = digits(phone);
-    setKnownCustomer('');
-    setKnownSource(null);
-    if (number.length !== 10) return;
-    let active = true;
-    searchCustomers(number)
-      .then((rows) => {
-        const match = rows.find((row) => row.phone === number);
-        if (!active || !match) return;
-        const fullName = `${match.firstName} ${match.lastName}`.trim();
-        setKnownCustomer(fullName);
-        setKnownSource(match.acquisitionSource);
-        setName((current) => current.trim() ? current : fullName);
-      })
-      .catch(() => null);
-    return () => { active = false; };
-  }, [phone]);
+    if (known) setName((current) => current.trim() ? current : customerName(known));
+  }, [known]);
+
+  const knownPartner = useKnownCustomer(forTwo ? companionPhone : '');
+  useEffect(() => {
+    if (knownPartner) setCompanionName((current) => current.trim() ? current : customerName(knownPartner));
+  }, [knownPartner]);
 
   useEffect(() => {
     getMarketingMeta().then((meta) => setSources(meta.sources)).catch(() => null);
   }, []);
 
-  const service = services.find((row) => row.id === serviceId);
   const byCategory = useMemo(() => {
     const groups = new Map<string, Service[]>();
     for (const row of services) groups.set(row.category, [...(groups.get(row.category) ?? []), row]);
@@ -128,6 +125,8 @@ export function RecordForm({ services, therapists, editing, onSaved, onCancel }:
         tipMethod: tipEntries.length ? tipMethod : null,
         notes: notes.trim() || null,
         customerSource: knownSource ? null : customerSource || null,
+        companionName: forTwo ? companionName.trim() || null : null,
+        companionPhone: forTwo ? companionPhone.trim() || null : null,
       }, editing?.id);
       reset();
       onSaved(saved);
@@ -139,21 +138,28 @@ export function RecordForm({ services, therapists, editing, onSaved, onCancel }:
   }
 
   const needed = service?.therapistsRequired ?? 1;
-  const canSave = name.trim() && digits(phone).length === 10 && serviceId && therapistIds.length > 0 && amount !== '' && !saving;
+  const missingTherapists = Math.max(0, needed - therapistIds.length);
+  const partnerPhoneOk = !companionPhone.trim() || (digits(companionPhone).length === 10 && digits(companionPhone) !== digits(phone));
+  const partnerOk = !forTwo || (companionName.trim() !== '' && partnerPhoneOk);
+  const canSave = name.trim() && digits(phone).length === 10 && serviceId && therapistIds.length > 0 && missingTherapists === 0 && partnerOk && amount !== '' && !saving;
   const selectedTherapists = therapists.filter((row) => therapistIds.includes(row.id));
 
   return (
     <form className="adminCard recordForm" onSubmit={submit} data-testid="record-form">
       <h2>{editing ? 'Editar registro' : 'Nuevo registro'}</h2>
 
+      <CustomerFields
+        name={name}
+        phone={phone}
+        onName={setName}
+        onPhone={setPhone}
+        exclude={forTwo ? [companionPhone] : []}
+        nameLabel={forTwo ? 'Nombre (persona 1)' : 'Nombre del cliente'}
+        phoneHint={knownCustomer ? <small className="adminSub">Cliente registrado: {knownCustomer}</small> : null}
+        testIdPrefix="record"
+      />
+
       <div className="recordGrid">
-        <label>Nombre del cliente
-          <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="off" required data-testid="record-name" />
-        </label>
-        <label>Celular
-          <input value={phone} onChange={(event) => setPhone(event.target.value)} inputMode="tel" placeholder="10 dígitos" required data-testid="record-phone" />
-          {knownCustomer ? <small className="adminSub">Cliente registrado: {knownCustomer}</small> : null}
-        </label>
         <label>¿Cómo nos conoció?
           {knownSource ? (
             <input value={sources.find((option) => option.id === knownSource)?.label ?? knownSource} disabled />
@@ -173,14 +179,46 @@ export function RecordForm({ services, therapists, editing, onSaved, onCancel }:
               </optgroup>
             ))}
           </select>
+          {service ? (
+            <small className="adminSub" data-testid="record-service-info">
+              {service.durationMinutes} min · {money(service.publicPrice)} · anticipo {money(service.deposit)}
+              {forTwo ? ' · dos personas' : needed > 1 ? ` · ${needed} terapeutas para una persona` : ''}
+            </small>
+          ) : null}
         </label>
         <label>Fecha y hora del cobro
           <input type="datetime-local" value={paidAt} onChange={(event) => setPaidAt(event.target.value)} required data-testid="record-paid-at" />
         </label>
       </div>
 
+      {forTwo ? (
+        <section className="recordPartner" aria-labelledby="record-partner-title" data-testid="record-partner">
+          <h3 id="record-partner-title">Segunda persona</h3>
+          <CustomerFields
+            name={companionName}
+            phone={companionPhone}
+            onName={setCompanionName}
+            onPhone={setCompanionPhone}
+            exclude={[phone]}
+            nameLabel="Nombre (persona 2)"
+            phoneLabel="Celular (opcional)"
+            phoneRequired={false}
+            phonePlaceholder="10 dígitos, si lo comparte"
+            phoneHint={
+              companionPhone.trim() && digits(companionPhone) === digits(phone)
+                ? <small className="adminSub fieldError">Debe ser otro celular que el de la persona 1</small>
+                : knownPartner ? <small className="adminSub">Cliente registrado: {customerName(knownPartner)}</small> : null
+            }
+            testIdPrefix="record-partner"
+          />
+        </section>
+      ) : null}
+
       <fieldset className="recordFieldset">
-        <legend>Terapeutas {needed > 1 ? <small className="muted">· este servicio lleva {needed}</small> : null}</legend>
+        <legend>
+          Terapeutas{' '}
+          {needed > 1 ? <small className="muted">· este servicio lleva {needed}{forTwo ? ', uno para cada persona' : ''}</small> : null}
+        </legend>
         <div className="recordChips">
           {therapists.map((row) => (
             <button
@@ -194,6 +232,11 @@ export function RecordForm({ services, therapists, editing, onSaved, onCancel }:
             </button>
           ))}
         </div>
+        {serviceId && therapistIds.length > 0 && missingTherapists > 0 ? (
+          <small className="adminSub fieldError" data-testid="record-therapists-missing">
+            {missingTherapists === 1 ? 'Falta elegir 1 terapeuta' : `Faltan ${missingTherapists} terapeutas`}
+          </small>
+        ) : null}
       </fieldset>
 
       <div className="recordGrid">
